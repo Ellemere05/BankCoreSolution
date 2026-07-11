@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.6.11819.183 stable
+VisualStudioVersion = 18.6.11819.183
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BankCore.Core", "BankCore.Core\BankCore.Core.csproj", "{A1B2C3D4-0001-0001-0001-000000000001}"
 EndProject
@@ -13,7 +13,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BankCore.Tests.MSTest", "Ba
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "BankCore.Tests.NUnit", "BankCore.Tests.NUnit", "{4F697920-2D77-EC20-6417-CF4BA1CF54C6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BankCore.Tests.nuNIT", "BankCore.Tests.NUnit\BankCore.Tests.nuNIT.csproj", "{1F45F757-258D-4954-9A63-8900BF0BA41D}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BankCore.Tests.NUnit", "BankCore.Tests.NUnit\BankCore.Tests.NUnit.csproj", "{1F45F757-258D-4954-9A63-8900BF0BA41D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BankCore.Tests.xUnit", "BankCore.Tests.xUnit\BankCore.Tests.xUnit.csproj", "{28B4F9CB-E547-4056-9F47-347C58599F10}"
 EndProject

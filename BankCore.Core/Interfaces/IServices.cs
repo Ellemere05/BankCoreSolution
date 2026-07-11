@@ -14,6 +14,11 @@ public interface IAccountRepository
     bool AccountNumberExists(string accountNumber);
 }
 
+public interface INotificationService
+{
+    void Notify(string recipient, string message);
+}
+
 public interface ITransactionRepository
 {
     Transaction? GetById(int id);
