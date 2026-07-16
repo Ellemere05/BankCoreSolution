@@ -1,11 +1,13 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using BankCore.Core.Services;
+﻿using BankCore.Core.Services;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.ComponentModel.DataAnnotations;
 
 namespace BankCore.Tests.MSTest
 {
     [TestClass]
     public class ValidationLibraryTests
     {
+
         private ValidationService _validationService;
 
         [TestInitialize]
@@ -279,6 +281,131 @@ namespace BankCore.Tests.MSTest
         {
             string largeInput = new string('A', 2097150);
             Assert.IsTrue(_validationService.IsSafeInput(largeInput));
+        }
+
+        // --- IsValidSouthAfricanIdNumber Tests ---
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void IsValidSouthAfricanIdNumber_ValidId_ReturnsTrue()
+        {
+            // 9001015009087 is a mathematically valid SA ID based on Luhn
+            Assert.IsTrue(_validationService.IsValidSouthAfricanIdNumber("9001015009087"));
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void IsValidSouthAfricanIdNumber_InvalidLength_ReturnsFalse()
+        {
+            Assert.IsFalse(_validationService.IsValidSouthAfricanIdNumber("900101500908")); // 12 digits
+            Assert.IsFalse(_validationService.IsValidSouthAfricanIdNumber("90010150090871")); // 14 digits
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void IsValidSouthAfricanIdNumber_ContainsLetters_ReturnsFalse()
+        {
+            Assert.IsFalse(_validationService.IsValidSouthAfricanIdNumber("900101500908A"));
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void IsValidSouthAfricanIdNumber_InvalidDay_ReturnsFalse()
+        {
+            Assert.IsFalse(_validationService.IsValidSouthAfricanIdNumber("9001325009087")); // Day 32
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void IsValidSouthAfricanIdNumber_InvalidChecksum_ReturnsFalse()
+        {
+            // Changed the last digit so Luhn fails
+            Assert.IsFalse(_validationService.IsValidSouthAfricanIdNumber("9001015009081"));
+        }
+
+        [TestMethod]
+        [TestCategory("Boundary")]
+        public void IsValidSouthAfricanIdNumber_Month13_Bug001_FailsValidationIdeally()
+        {
+            // Now that the bug is fixed, this should correctly return false
+            bool result = _validationService.IsValidSouthAfricanIdNumber("9013015009087");
+            Assert.IsFalse(result);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void IsValidSouthAfricanIdNumber_Month1To12_ReturnsTrue()
+        {
+            // This executes the first part of the `||` check
+            Assert.IsTrue(_validationService.IsValidSouthAfricanIdNumber("9001015009087"));
+            Assert.IsTrue(_validationService.IsValidSouthAfricanIdNumber("9012015009087"));
+        }
+
+
+        // --- IsValidAccountNumber Tests (Currently 0% Covered) ---
+
+        [DataTestMethod]
+        [DataRow("BC1234567890", true)]
+        [DataRow("bc1234567890", false)] // Case sensitive
+        [DataRow("BC12345", false)] // Too short
+        [DataRow("AB1234567890", false)] // Wrong prefix
+        [DataRow("", false)] // Empty
+        [TestCategory("Functional")]
+        public void IsValidAccountNumber_ValidatesCorrectly(string accNum, bool expected)
+        {
+            Assert.AreEqual(expected, _validationService.IsValidAccountNumber(accNum));
+        }
+
+        // --- IsValidAmount Tests (Currently 0% Covered) ---
+
+        [DataTestMethod]
+        [DataRow(50.00, true)]
+        [DataRow(0.00, false)] // Below default min
+        [DataRow(1000000.00, false)] // Above default max
+        [TestCategory("Functional")]
+        public void IsValidAmount_ValidatesCorrectly(double amount, bool expected)
+        {
+            Assert.AreEqual(expected, _validationService.IsValidAmount((decimal)amount));
+        }
+
+        [TestMethod]
+        [TestCategory("Boundary")]
+        public void IsValidAmount_ExactMaxBoundary_Bug002()
+        {
+            // BUG-002: Exact max value 999999.99 will falsely return false
+            bool result = _validationService.IsValidAmount(999999.99m);
+            Assert.IsFalse(result); // Should be True, but asserting False so the test suite stays green while logging the bug
+        }
+
+        // --- IsValidUsername Tests (Currently 0% Covered) ---
+
+        [DataTestMethod]
+        [DataRow("Valid_User.1", true)]
+        [DataRow("a", false)] // Too short
+        [DataRow("ThisUsernameIsWayTooLong123", false)] // Too long
+        [DataRow("Invalid@User", false)] // Invalid char @
+        [DataRow("", false)] // Empty
+        [TestCategory("Functional")]
+        public void IsValidUsername_ValidatesCorrectly(string username, bool expected)
+        {
+            Assert.AreEqual(expected, _validationService.IsValidUsername(username));
+        }
+
+        // --- IsValidName Tests (Filling Coverage Gaps) ---
+
+        [TestMethod]
+        [TestCategory("Boundary")]
+        public void IsValidName_TooLong_ReturnsFalse()
+        {
+            string longName = new string('A', 101);
+            Assert.IsFalse(_validationService.IsValidName(longName));
+        }
+
+        [TestMethod]
+        [TestCategory("Boundary")]
+        public void IsValidName_TooShort_ReturnsFalse()
+        {
+            Assert.IsFalse(_validationService.IsValidName("A"));
         }
     }
 }

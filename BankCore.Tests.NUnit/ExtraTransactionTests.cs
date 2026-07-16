@@ -113,5 +113,24 @@ namespace BankCore.Tests.NUnit
             var result = _txnService.Withdraw(1, amount, "Decision Table Test", "Teller1");
             return result.IsSuccess;
         }
+
+        [Test]
+        public void GetTransactionHistory_WithDateRange_CallsCorrectRepositoryMethod()
+        {
+            // Arrange
+            var from = System.DateTime.UtcNow.AddDays(-7);
+            var to = System.DateTime.UtcNow;
+            _mockAccountRepo.Setup(r => r.GetById(1)).Returns(new Domain.Account { Id = 1 });
+            _mockTxnRepo.Setup(r => r.GetByDateRange(1, from, to)).Returns(new System.Collections.Generic.List<Domain.Transaction>());
+
+            // Act
+            var result = _txnService.GetTransactionHistory(1, from, to);
+
+            // Assert
+            Assert.That(result.IsSuccess, Is.True);
+            _mockTxnRepo.Verify(r => r.GetByDateRange(1, from, to), Times.Once);
+        }
     }
+
+
 }

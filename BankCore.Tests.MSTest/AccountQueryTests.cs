@@ -8,7 +8,7 @@ using BankCore.Core.Models;
 namespace BankCore.Tests.MSTest
 {
     [TestClass]
-    public class AccountRetrievalTests
+    public class AccountQueryTests
     {
         private Mock<IAccountRepository> _mockAccountRepo;
         private Mock<IValidationService> _mockValidator;
@@ -124,6 +124,78 @@ namespace BankCore.Tests.MSTest
 
             // Verify that the repository's GetByOwnerIdNumber method was called
             _mockAccountRepo.Verify(r => r.GetByOwnerIdNumber(targetIdNumber), Times.Once);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void GetAccountByNumber_ValidNumber_AccountExists_ReturnsSuccess()
+        {
+            // Arrange
+            string validAccNum = "BC1000000001";
+            var mockAccount = new Account { AccountNumber = validAccNum, OwnerName = "John Doe" };
+
+            _mockValidator.Setup(v => v.IsValidAccountNumber(validAccNum)).Returns(true);
+            _mockAccountRepo.Setup(r => r.GetByAccountNumber(validAccNum)).Returns(mockAccount);
+
+            // Act
+            var result = _accountService.GetAccountByNumber(validAccNum);
+
+            // Assert
+            Assert.IsTrue(result.IsSuccess);
+            Assert.IsNotNull(result.Data);
+            Assert.AreEqual(validAccNum, result.Data.AccountNumber);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void GetAccountByNumber_ValidNumber_AccountNotFound_ReturnsFailure()
+        {
+            // Arrange
+            string validAccNum = "BC9999999999";
+            _mockValidator.Setup(v => v.IsValidAccountNumber(validAccNum)).Returns(true);
+            _mockAccountRepo.Setup(r => r.GetByAccountNumber(validAccNum)).Returns((Account?)null);
+
+            // Act
+            var result = _accountService.GetAccountByNumber(validAccNum);
+
+            // Assert
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Account not found.", result.Message);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void GetAccountsByOwner_ValidId_ReturnsAccountList()
+        {
+            // Arrange
+            string validId = "9001015009087";
+            var mockList = new List<Account> { new Account { OwnerIdNumber = validId } };
+
+            _mockValidator.Setup(v => v.IsValidSouthAfricanIdNumber(validId)).Returns(true);
+            _mockAccountRepo.Setup(r => r.GetByOwnerIdNumber(validId)).Returns(mockList);
+
+            // Act
+            var result = _accountService.GetAccountsByOwner(validId);
+
+            // Assert
+            Assert.IsTrue(result.IsSuccess);
+            Assert.AreEqual(1, result.Data.Count);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void GetAccount_NonExistentId_ReturnsFailure()
+        {
+            // Arrange
+            int accId = 99;
+            _mockAccountRepo.Setup(r => r.GetById(accId)).Returns((Account?)null);
+
+            // Act
+            var result = _accountService.GetAccount(accId);
+
+            // Assert
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Account not found.", result.Message);
         }
     }
 }

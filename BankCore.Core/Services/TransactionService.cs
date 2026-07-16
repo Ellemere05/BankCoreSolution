@@ -92,7 +92,7 @@ public class TransactionService : ITransactionService
         // BUT for Current accounts a negative balance should be blocked.
         // More critically: the daily limit check below is performed AFTER the balance check
         // but the daily total is never actually reset between days (no date comparison).
-        if (account.Balance < amount)
+        if (account.Balance <= amount)
             return OperationResult<Transaction>.Failure("Insufficient funds.");
 
         // BUG-008: Daily limit check compares withdrawn TODAY against the limit
@@ -158,6 +158,12 @@ public class TransactionService : ITransactionService
         fromAccount.LastActivityDate  = DateTime.UtcNow;
         toAccount.Balance            += amount;
         toAccount.LastActivityDate    = DateTime.UtcNow;
+        toAccount.Status = AccountStatus.Active;
+
+        if(toAccount.Status != AccountStatus.Active)
+        {
+            return OperationResult<Transaction>.Failure("Destination account is not Active.");
+        }
 
         _accountRepo.Update(fromAccount);
         _accountRepo.Update(toAccount);

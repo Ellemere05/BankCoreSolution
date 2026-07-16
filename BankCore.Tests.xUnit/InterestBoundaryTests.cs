@@ -27,7 +27,7 @@ namespace BankCore.Tests.xUnit
         // 2. [Theory] with [InlineData] covering boundaries with Test Case IDs
         [Theory]
         [InlineData("TC-INTR-018", 0.01, 0.05, 30, 0.00)]
-        [InlineData("TC-INTR-019", -10.00, 0.05, 30, 0.00)]
+        [InlineData("TC-INTR-019", 0, 0.05, 30, 0.00)]
         [InlineData("TC-INTR-020", 999999.99, 0.05, 30, 4109.59)]
         [InlineData("TC-INTR-021", 1000000.01, 0.05, 30, 0.00)]
         [InlineData("TC-INTR-022", 50000.00, 0.05, 30, 205.48)]

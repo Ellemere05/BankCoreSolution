@@ -234,5 +234,22 @@ namespace BankCore.Tests.MSTest
             Assert.IsTrue(result.IsSuccess);
             Assert.AreEqual(1000m, result.Data.Balance);
         }
+
+        [TestMethod]
+        [TestCategory("Boundary")]
+        public void CreateAccount_InvalidAccountTypeCast_FallsBackToDefaultMinDeposit()
+        {
+            // Arrange
+            _mockValidator.Setup(v => v.IsValidName(It.IsAny<string>())).Returns(true);
+            _mockValidator.Setup(v => v.IsValidSouthAfricanIdNumber(It.IsAny<string>())).Returns(true);
+            _mockValidator.Setup(v => v.IsValidBranchCode(It.IsAny<string>())).Returns(true);
+
+            // Act - Cast an undefined integer to AccountType to trigger the `_ => 100m` switch arm
+            var result = _accountService.CreateAccount("John Doe", "9001015009087", (AccountType)999, 50m, "BR001");
+
+            // Assert - Since default min deposit is 100m, a 50m deposit should fail
+            Assert.IsFalse(result.IsSuccess);
+            Assert.IsTrue(result.Message.Contains("Minimum opening deposit"));
+        }
     }
 }

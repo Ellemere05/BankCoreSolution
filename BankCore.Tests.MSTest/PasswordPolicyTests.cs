@@ -171,5 +171,109 @@ namespace BankCore.Tests.MSTest
                 It.IsAny<string>()
             ), Times.AtLeastOnce, "The plaintext password must not appear anywhere in the audit logs.");
         }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void ChangePassword_InvalidSession_ReturnsFailure()
+        {
+            // The session validation will fail if token is empty
+            var result = _authService.ChangePassword("", "oldPass", "newPass");
+
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Token is required.", result.Message);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void ChangePassword_IncorrectCurrentPassword_ReturnsFailure()
+        {
+            var session = new Session { Token = "token", UserId = 1, ExpiresAt = System.DateTime.UtcNow.AddMinutes(10) };
+            var user = new User { Id = 1, PasswordHash = "hash", Salt = "salt" };
+
+            _mockSessionRepo.Setup(r => r.GetByToken("token")).Returns(session);
+            _mockUserRepo.Setup(r => r.GetById(1)).Returns(user);
+            _mockHasher.Setup(h => h.VerifyPassword("wrong", "hash", "salt")).Returns(false);
+
+            var result = _authService.ChangePassword("token", "wrong", "newPass");
+
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Current password is incorrect.", result.Message);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void ChangePassword_NewPasswordFailsComplexity_ReturnsFailure()
+        {
+            var session = new Session { Token = "token", UserId = 1, ExpiresAt = System.DateTime.UtcNow.AddMinutes(10) };
+            var user = new User { Id = 1, PasswordHash = "hash", Salt = "salt" };
+
+            _mockSessionRepo.Setup(r => r.GetByToken("token")).Returns(session);
+            _mockUserRepo.Setup(r => r.GetById(1)).Returns(user);
+            _mockHasher.Setup(h => h.VerifyPassword("correct", "hash", "salt")).Returns(true);
+            _mockValidator.Setup(v => v.IsValidPassword("weak")).Returns(false);
+
+            var result = _authService.ChangePassword("token", "correct", "weak");
+
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("New password does not meet complexity requirements.", result.Message);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void ChangePassword_SameAsRecentHistory_ReturnsFailure()
+        {
+            var session = new Session { Token = "token", UserId = 1, ExpiresAt = System.DateTime.UtcNow.AddMinutes(10) };
+            var user = new User
+            {
+                Id = 1,
+                PasswordHash = "hash",
+                Salt = "salt",
+                PasswordHistory = new System.Collections.Generic.List<string> { "oldHash1", "oldHash2" }
+            };
+
+            _mockSessionRepo.Setup(r => r.GetByToken("token")).Returns(session);
+            _mockUserRepo.Setup(r => r.GetById(1)).Returns(user);
+            _mockHasher.Setup(h => h.VerifyPassword("correct", "hash", "salt")).Returns(true);
+            _mockValidator.Setup(v => v.IsValidPassword("newPass")).Returns(true);
+
+            // Simulate the hasher producing a hash that already exists in history
+            _mockHasher.Setup(h => h.HashPassword("newPass")).Returns(("oldHash2", "newSalt"));
+
+            var result = _authService.ChangePassword("token", "correct", "newPass");
+
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("New password cannot be the same as a recent password.", result.Message);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void ChangePassword_HistoryExceedsLimit_RemovesOldestHash()
+        {
+            var session = new Session { Token = "token", UserId = 1, ExpiresAt = System.DateTime.UtcNow.AddMinutes(10) };
+
+            // Fill the history right up to the limit (5)
+            var user = new User
+            {
+                Id = 1,
+                PasswordHash = "currentHash",
+                Salt = "salt",
+                PasswordHistory = new System.Collections.Generic.List<string> { "h1", "h2", "h3", "h4", "h5" }
+            };
+
+            _mockSessionRepo.Setup(r => r.GetByToken("token")).Returns(session);
+            _mockUserRepo.Setup(r => r.GetById(1)).Returns(user);
+            _mockHasher.Setup(h => h.VerifyPassword("correct", "currentHash", "salt")).Returns(true);
+            _mockValidator.Setup(v => v.IsValidPassword("newPass")).Returns(true);
+            _mockHasher.Setup(h => h.HashPassword("newPass")).Returns(("newUniqueHash", "newSalt"));
+
+            var result = _authService.ChangePassword("token", "correct", "newPass");
+
+            Assert.IsTrue(result.IsSuccess);
+
+            // The history should still contain exactly 5 items because the oldest was removed
+            Assert.AreEqual(5, user.PasswordHistory.Count);
+            // The oldest ("h1") should have been removed
+            Assert.IsFalse(user.PasswordHistory.Contains("h1"));
+        }
     }
 }

@@ -1,7 +1,7 @@
-﻿using NUnit.Framework;
-using Moq;
+﻿using BankCore.Core.Interfaces;
 using BankCore.Core.Services;
-using BankCore.Core.Interfaces;
+using Moq;
+using NUnit.Framework;
 using Domain = BankCore.Core.Models; // Aliased to resolve ambiguous reference
 
 namespace BankCore.Tests.NUnit
@@ -71,6 +71,38 @@ namespace BankCore.Tests.NUnit
             _txnService.Deposit(1, 50, "Dep 2", "Teller1");
 
             Assert.That(account.Balance, Is.EqualTo(100));
+        }
+
+        [TestCase(0, "Deposit amount must be greater than zero.")]
+        [TestCase(-50, "Deposit amount must be greater than zero.")]
+        [TestCase(50001, "Single deposit cannot exceed R50000.00.")]
+        [Category("Critical")]
+        public void Deposit_InvalidAmounts_ReturnsFailure(decimal amount, string expectedError)
+        {
+            // Act
+            var result = _txnService.Deposit(1, amount, "Test", "Teller");
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(result.IsSuccess, Is.False);
+                Assert.That(result.Message, Is.EqualTo(expectedError));
+            });
+        }
+
+        [Test]
+        public void Deposit_AccountNotActive_ReturnsFailure()
+        {
+            // Arrange
+            var account = new Domain.Account { Id = 1, Status = Domain.AccountStatus.Dormant };
+            _mockAccountRepo.Setup(r => r.GetById(1)).Returns(account);
+
+            // Act
+            var result = _txnService.Deposit(1, 500m, "Test", "Teller");
+
+            // Assert
+            Assert.That(result.IsSuccess, Is.False);
+            Assert.That(result.Message, Is.EqualTo("Deposits can only be made to Active accounts."));
         }
     }
 }

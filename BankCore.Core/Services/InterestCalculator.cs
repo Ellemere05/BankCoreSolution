@@ -18,7 +18,7 @@ public class InterestCalculator : IInterestCalculator
         if (months <= 0) throw new ArgumentException("Months must be positive.", nameof(months));
 
         // BUG-003: divides by 10 instead of 12 to convert annual rate to monthly
-        decimal monthlyRate = annualRate / 10m;
+        decimal monthlyRate = annualRate / 12m;
         return Math.Round(principal * monthlyRate * months, 2);
     }
 
@@ -88,7 +88,7 @@ public class InterestCalculator : IInterestCalculator
         else
         {
             // Should call SimpleInterest but accidentally calls CompoundInterest
-            decimal interest = CompoundInterest(principal, annualRate, months, 12);
+            decimal interest = SimpleInterest(principal, annualRate, months);
             return principal + interest;
         }
     }

@@ -191,6 +191,33 @@ namespace BankCore.Tests.MSTest
             Assert.IsFalse(result.IsSuccess);
         }
 
+        [TestMethod]
+        public void TC_ACCT_030_CloseAccount_NegativeBalance_ReturnsFailure()
+        {
+            // Arrange
+            int targetAccountId = 1;
+            string requestedBy = "teller";
+
+            var existingAccount = new Account
+            {
+                Id = targetAccountId,
+                Balance = -500m,
+                Status = AccountStatus.Active
+            };
+
+            _mockAccountRepo.Setup(r => r.GetById(targetAccountId)).Returns(existingAccount);
+
+            // Act
+            var result = _accountService.CloseAccount(targetAccountId, requestedBy);
+
+            // Assert
+            Assert.IsFalse(result.IsSuccess, "The closure operation should fail if funds are remaining.");
+            Assert.IsFalse(string.IsNullOrEmpty(result.Message), "An error message should be provided explaining funds must be cleared to zero.");
+            Assert.AreEqual(AccountStatus.Active, existingAccount.Status, "The account status should remain Active.");
+
+            _mockAccountRepo.Verify(r => r.Update(It.IsAny<Account>()), Times.Never);
+        }
+
         // ==========================================
         // BOUNDARY VALUE TEST CASES
         // ==========================================
@@ -222,6 +249,51 @@ namespace BankCore.Tests.MSTest
             
             // Verify that the repository's Update method was NOT called
             _mockAccountRepo.Verify(r => r.Update(It.IsAny<Account>()), Times.Never);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void CloseAccount_AccountNotFound_ReturnsFailure()
+        {
+            // Arrange
+            _mockAccountRepo.Setup(r => r.GetById(99)).Returns((Account?)null);
+
+            // Act
+            var result = _accountService.CloseAccount(99, "Admin");
+
+            // Assert
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Account not found.", result.Message);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void SetDormant_AccountNotFound_ReturnsFailure()
+        {
+            // Arrange
+            _mockAccountRepo.Setup(r => r.GetById(99)).Returns((Account?)null);
+
+            // Act
+            var result = _accountService.SetDormant(99);
+
+            // Assert
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Account not found.", result.Message);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void ReactivateAccount_AccountNotFound_ReturnsFailure()
+        {
+            // Arrange
+            _mockAccountRepo.Setup(r => r.GetById(99)).Returns((Account?)null);
+
+            // Act
+            var result = _accountService.ReactivateAccount(99, 100m);
+
+            // Assert
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Account not found.", result.Message);
         }
     }
 }

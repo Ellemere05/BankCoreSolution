@@ -109,7 +109,7 @@ public class AccountService : IAccountService
             return OperationResult<Account>.Failure("Account is already closed.");
 
         // BUG-006: checks > 0 instead of != 0, so accounts with negative balance can be closed
-        if (account.Balance > 0)
+        if (account.Balance != 0)
             return OperationResult<Account>.Failure(
                 "Account balance must be zero before closure. Please withdraw remaining funds.");
 

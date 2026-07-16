@@ -177,5 +177,34 @@ namespace BankCore.Tests.MSTest
             // Assert
             Assert.IsTrue(result.IsSuccess, "Session validation should succeed if queried right before the expiration time.");
         }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void Logout_SessionNotFound_ReturnsFailure()
+        {
+            // Arrange
+            _mockSessionRepo.Setup(r => r.GetByToken("INVALID")).Returns((Session?)null);
+
+            // Act
+            var result = _authService.Logout("INVALID");
+
+            // Assert
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Session not found.", result.Message);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void HasPermission_SessionNotFound_ReturnsFalse()
+        {
+            // Arrange
+            _mockSessionRepo.Setup(r => r.GetByToken("INVALID")).Returns((Session?)null);
+
+            // Act
+            var result = _authService.HasPermission("INVALID", "ANY_OPERATION");
+
+            // Assert
+            Assert.IsFalse(result);
+        }
     }
 }

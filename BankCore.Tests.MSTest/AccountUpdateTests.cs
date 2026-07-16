@@ -119,5 +119,55 @@ namespace BankCore.Tests.MSTest
             // Verify that the repository's Update method was NEVER called
             _mockAccountRepo.Verify(r => r.Update(It.IsAny<Account>()), Times.Never);
         }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void UpdateAccount_AccountNotFound_ReturnsFailure()
+        {
+            // Arrange
+            _mockAccountRepo.Setup(r => r.GetById(99)).Returns((Account?)null);
+
+            // Act
+            var result = _accountService.UpdateAccount(99, "New Name", "BR001");
+
+            // Assert
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Account not found.", result.Message);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void UpdateAccount_InvalidOwnerName_ReturnsFailure()
+        {
+            // Arrange
+            var account = new Account { Id = 1, Status = AccountStatus.Active };
+            _mockAccountRepo.Setup(r => r.GetById(1)).Returns(account);
+            _mockValidator.Setup(v => v.IsValidName("")).Returns(false);
+
+            // Act
+            var result = _accountService.UpdateAccount(1, "", "BR001");
+
+            // Assert
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Invalid owner name.", result.Message);
+        }
+
+        [TestMethod]
+        [TestCategory("Functional")]
+        public void UpdateAccount_InvalidBranchCode_ReturnsFailure()
+        {
+            // Arrange
+            var account = new Account { Id = 1, Status = AccountStatus.Active };
+            _mockAccountRepo.Setup(r => r.GetById(1)).Returns(account);
+            _mockValidator.Setup(v => v.IsValidName("Valid Name")).Returns(true);
+            _mockValidator.Setup(v => v.IsValidBranchCode("INVALID")).Returns(false);
+
+            // Act
+            var result = _accountService.UpdateAccount(1, "Valid Name", "INVALID");
+
+            // Assert
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Invalid branch code.", result.Message);
+        }
     }
 }

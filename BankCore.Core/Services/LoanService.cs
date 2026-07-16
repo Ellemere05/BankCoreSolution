@@ -59,7 +59,7 @@ public class LoanService : ILoanService
         decimal monthlyInstalment = CalculatePMT(amount, annualRate, termMonths);
         decimal dti = existingDebt / monthlyIncome;   // missing: should be (existingDebt + monthlyInstalment) / monthlyIncome
 
-        if (dti > MaxDebtToIncomeRatio)
+        if (dti <= MaxDebtToIncomeRatio)
             return OperationResult<Loan>.Failure(
                 $"Debt-to-income ratio of {dti:P1} exceeds maximum allowed {MaxDebtToIncomeRatio:P0}.");
 
@@ -154,6 +154,10 @@ public class LoanService : ILoanService
 
         // BUG-011: When repayment exceeds outstanding balance, the balance goes negative
         // instead of being capped at zero. Should check: if (amount > loan.OutstandingBalance) amount = loan.OutstandingBalance;
+
+        if(amount > loan.OutstandingBalance)
+            amount = loan.OutstandingBalance;
+
         loan.OutstandingBalance -= amount;
 
         if (loan.OutstandingBalance <= 0)
@@ -187,7 +191,7 @@ public class LoanService : ILoanService
             return OperationResult<decimal>.Failure("Settlement only available for Active or Arrears loans.");
 
         // BUG-012: Fee is calculated on the PRINCIPAL instead of OUTSTANDING balance.
-        decimal fee              = loan.PrincipalAmount * EarlySettlementFee;
+        decimal fee              = loan.OutstandingBalance * EarlySettlementFee;
         decimal settlementAmount = loan.OutstandingBalance + fee;
 
         return OperationResult<decimal>.Success(settlementAmount);

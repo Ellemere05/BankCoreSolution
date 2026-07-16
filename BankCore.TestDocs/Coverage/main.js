@@ -300,21 +300,21 @@ var assemblies = [
       { "name": "BankCore.Core.Models.Account", "rp": "BankCore.Core_Account.html", "cl": 14, "ucl": 0, "cal": 14, "tl": 144, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "BankCore.Core.Models.AccountStatement", "rp": "BankCore.Core_AccountStatement.html", "cl": 2, "ucl": 6, "cal": 8, "tl": 144, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "BankCore.Core.Models.AuditLog", "rp": "BankCore.Core_AuditLog.html", "cl": 0, "ucl": 8, "cal": 8, "tl": 144, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "BankCore.Core.Models.Loan", "rp": "BankCore.Core_Loan.html", "cl": 18, "ucl": 2, "cal": 20, "tl": 144, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "BankCore.Core.Models.Loan", "rp": "BankCore.Core_Loan.html", "cl": 19, "ucl": 1, "cal": 20, "tl": 144, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "BankCore.Core.Models.LoanRepayment", "rp": "BankCore.Core_LoanRepayment.html", "cl": 0, "ucl": 9, "cal": 9, "tl": 144, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "BankCore.Core.Models.OperationResult\u003CT\u003E", "rp": "BankCore.Core_OperationResult_1.html", "cl": 6, "ucl": 0, "cal": 6, "tl": 144, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "BankCore.Core.Models.Session", "rp": "BankCore.Core_Session.html", "cl": 7, "ucl": 0, "cal": 7, "tl": 144, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "BankCore.Core.Models.Transaction", "rp": "BankCore.Core_Transaction.html", "cl": 13, "ucl": 0, "cal": 13, "tl": 144, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "BankCore.Core.Models.User", "rp": "BankCore.Core_User.html", "cl": 10, "ucl": 0, "cal": 10, "tl": 144, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "BankCore.Core.Services.AccountService", "rp": "BankCore.Core_AccountService.html", "cl": 112, "ucl": 11, "cal": 123, "tl": 186, "cb": 33, "tb": 45, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "BankCore.Core.Services.AccountService", "rp": "BankCore.Core_AccountService.html", "cl": 123, "ucl": 0, "cal": 123, "tl": 186, "cb": 45, "tb": 45, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "BankCore.Core.Services.AuditService", "rp": "BankCore.Core_AuditService.html", "cl": 0, "ucl": 17, "cal": 17, "tl": 57, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "BankCore.Core.Services.AuthService", "rp": "BankCore.Core_AuthService.html", "cl": 136, "ucl": 34, "cal": 170, "tl": 254, "cb": 29, "tb": 48, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "BankCore.Core.Services.InterestCalculator", "rp": "BankCore.Core_InterestCalculator.html", "cl": 25, "ucl": 20, "cal": 45, "tl": 95, "cb": 11, "tb": 28, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "BankCore.Core.Services.LoanService", "rp": "BankCore.Core_LoanService.html", "cl": 105, "ucl": 66, "cal": 171, "tl": 263, "cb": 33, "tb": 72, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "BankCore.Core.Services.AuthService", "rp": "BankCore.Core_AuthService.html", "cl": 170, "ucl": 0, "cal": 170, "tl": 254, "cb": 45, "tb": 48, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "BankCore.Core.Services.InterestCalculator", "rp": "BankCore.Core_InterestCalculator.html", "cl": 45, "ucl": 0, "cal": 45, "tl": 95, "cb": 24, "tb": 28, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "BankCore.Core.Services.LoanService", "rp": "BankCore.Core_LoanService.html", "cl": 144, "ucl": 27, "cal": 171, "tl": 263, "cb": 51, "tb": 72, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "BankCore.Core.Services.PasswordHasher", "rp": "BankCore.Core_PasswordHasher.html", "cl": 0, "ucl": 16, "cal": 16, "tl": 57, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "BankCore.Core.Services.ReportingService", "rp": "BankCore.Core_ReportingService.html", "cl": 0, "ucl": 68, "cal": 68, "tl": 107, "cb": 0, "tb": 20, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "BankCore.Core.Services.TransactionService", "rp": "BankCore.Core_TransactionService.html", "cl": 134, "ucl": 33, "cal": 167, "tl": 273, "cb": 33, "tb": 60, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "BankCore.Core.Services.ValidationService", "rp": "BankCore.Core_ValidationService.html", "cl": 46, "ucl": 26, "cal": 72, "tl": 129, "cb": 29, "tb": 54, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "BankCore.Core.Services.TransactionService", "rp": "BankCore.Core_TransactionService.html", "cl": 164, "ucl": 3, "cal": 167, "tl": 273, "cb": 56, "tb": 60, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "BankCore.Core.Services.ValidationService", "rp": "BankCore.Core_ValidationService.html", "cl": 58, "ucl": 14, "cal": 72, "tl": 129, "cb": 41, "tb": 54, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
   {
     "name": "BankCore.Data",
@@ -490,12 +490,6 @@ var riskHotspots = [
       { "value": 6, "exceeded": false },
     ]},
   {
-    "assembly": "BankCore.Core", "class": "BankCore.Core.Services.ValidationService", "reportPath": "BankCore.Core_ValidationService.html", "methodName": "IsValidUsername(System.String)", "methodShortName": "IsValidUsername(...)", "fileIndex": 0, "line": 83,
-    "metrics": [
-      { "value": 42, "exceeded": true },
-      { "value": 6, "exceeded": false },
-    ]},
-  {
     "assembly": "BankCore.Data", "class": "BankCore.Data.Repositories.InMemoryTransactionRepository", "reportPath": "BankCore.Data_InMemoryTransactionRepository.html", "methodName": "GetByDateRange(System.Int32,System.DateTime,System.DateTime)", "methodShortName": "GetByDateRange(...)", "fileIndex": 0, "line": 44,
     "metrics": [
       { "value": 42, "exceeded": true },
@@ -504,7 +498,7 @@ var riskHotspots = [
   {
     "assembly": "BankCore.Core", "class": "BankCore.Core.Services.TransactionService", "reportPath": "BankCore.Core_TransactionService.html", "methodName": "ReverseTransaction(System.String,System.String,System.String)", "methodShortName": "ReverseTransaction(...)", "fileIndex": 0, "line": 181,
     "metrics": [
-      { "value": 30, "exceeded": false },
+      { "value": 20, "exceeded": false },
       { "value": 20, "exceeded": true },
     ]},
   {

@@ -34,7 +34,7 @@ public class ValidationService : IValidationService
 
         // BUG-001: month upper bound check uses <= 13 instead of <= 12
         // This allows month 13 to pass validation
-        if (month < 1 || month <= 13) return true;  // <-- deliberate wrong logic
+        if (month < 1 || month <= 12) return true;  // <-- deliberate wrong logic
         if (day < 1 || day > 31) return false;
 
         // Luhn checksum
@@ -69,7 +69,7 @@ public class ValidationService : IValidationService
     public bool IsValidAmount(decimal amount, decimal min = 0.01m, decimal max = 999999.99m)
     {
         // BUG-002: uses strictly less-than for max, so exactly 999999.99 fails
-        return amount >= min && amount < max;
+        return amount >= min && amount <= max;
     }
 
     public bool IsValidName(string name)
