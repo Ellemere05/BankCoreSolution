@@ -77,8 +77,19 @@ public class AuthService : IAuthService
         {
             // BUG-013: Lockout expiry is never checked. Once locked, user can never log in
             // regardless of LockoutExpiry. Should check: if (DateTime.UtcNow > user.LockoutExpiry) unlock first.
-            _audit.Log("LOGIN_BLOCKED", username, "Account locked.", isSuccessful: false);
-            return OperationResult<Session>.Failure("Account is locked. Contact your administrator.");
+
+            if (DateTime.UtcNow > user.LockoutExpiry)
+            {
+                user.IsLocked = false;
+                user.FailedLoginAttempts = 0;
+                user.LockoutExpiry = null;
+                _userRepo.Update(user);
+            }
+            else
+            {
+                _audit.Log("LOGIN_BLOCKED", username, "Account locked.", isSuccessful: false);
+                return OperationResult<Session>.Failure("Account is locked. Contact your administrator.");
+            }
         }
 
         bool passwordValid = _hasher.VerifyPassword(password, user.PasswordHash, user.Salt);
@@ -141,6 +152,9 @@ public class AuthService : IAuthService
             return OperationResult<bool>.Failure("Invalid session.");
 
         // BUG-014: IsActive is never checked. Logged-out sessions still pass validation.
+        if (!session.IsActive)
+            return OperationResult<bool>.Failure("Session is no longer active.");
+
         if (DateTime.UtcNow > session.ExpiresAt)
             return OperationResult<bool>.Failure("Session has expired.");
 
@@ -245,7 +259,9 @@ public class AuthService : IAuthService
         var session = _sessionRepo.GetByToken(token);
         // BUG-015: Does not check if session is active or expired before granting permission.
         // An expired/logged-out session can still pass HasPermission checks.
-        if (session == null) return false;
+
+        if (session == null || !session.IsActive || DateTime.UtcNow > session.ExpiresAt)
+            return false;
         return _permissions.TryGetValue(session.Role, out var perms) && perms.Contains(operation);
     }
 

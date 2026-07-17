@@ -18,9 +18,8 @@ namespace BankCore.Tests.NUnit
             _mockReporting = new Mock<IReportingService>();
         }
 
-        // TC-REPT-001
         [Test]
-        public void TC_REPT_001_GenerateDailyReport_ReturnsValidTotals()
+        public void TC_REPT_001_generatedailyreport_returnsvalidtotals_returntrue()
         {
             _mockReporting.Setup(r => r.GenerateSummaryReport(It.IsAny<DateTime>()))
                           .Returns(OperationResult<string>.Success("ReportData", "Success"));
@@ -28,9 +27,8 @@ namespace BankCore.Tests.NUnit
             Assert.That(result.IsSuccess, Is.True);
         }
 
-        // TC-REPT-002
         [Test]
-        public void TC_REPT_002_ExportMonthlyStatement_ReturnsValidData()
+        public void TC_REPT_002_exportmonthlystatement_returnsvaliddata_returntrue()
         {
             _mockReporting.Setup(r => r.GenerateStatement(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                           .Returns(OperationResult<AccountStatement>.Success(new AccountStatement(), "Success"));
@@ -38,9 +36,8 @@ namespace BankCore.Tests.NUnit
             Assert.That(result.IsSuccess, Is.True);
         }
 
-        // TC-REPT-003
         [Test]
-        public void TC_REPT_003_GetAuditLog_ReturnsValidData()
+        public void TC_REPT_003_getauditlog_returnsvaliddata_returntrue()
         {
             _mockReporting.Setup(r => r.GetAuditLog(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                           .Returns(OperationResult<List<AuditLog>>.Success(new List<AuditLog>(), "Success"));
@@ -48,48 +45,45 @@ namespace BankCore.Tests.NUnit
             Assert.That(result.IsSuccess, Is.True);
         }
 
-        // TC-REPT-004 to TC-REPT-008: Missing methods
         [Test]
         [Ignore("TC-REPT-004: Method not supported in IReportingService.")]
-        public void TC_REPT_004_GenerateTaxReport_CannotBePerformed() { }
+        public void TC_REPT_004_generatetaxreport_cannotbeperformed_returnfailure() { }
 
         [Test]
         [Ignore("TC-REPT-005: Method not supported in IReportingService.")]
-        public void TC_REPT_005_GetLoanPortfolioMetrix_CannotBePerformed() { }
+        public void TC_REPT_005_getloanportfoliometrix_cannotbeperformed_returnfailure() { }
 
         [Test]
         [Ignore("TC-REPT-006: Method not supported in IReportingService.")]
-        public void TC_REPT_006_GenerateFilteredAuditReport_CannotBePerformed() { }
+        public void TC_REPT_006_generatefilteredauditreport_cannotbeperformed_returnfailure() { }
 
         [Test]
         [Ignore("TC-REPT-007: Method not supported in IReportingService.")]
-        public void TC_REPT_007_ExportCSV_CannotBePerformed() { }
+        public void TC_REPT_007_exportcsv_cannotbeperformed_returnfailure() { }
 
         [Test]
         [Ignore("TC-REPT-008: Method not supported in IReportingService.")]
-        public void TC_REPT_008_GenerateReportAsync_CannotBePerformed() { }
+        public void TC_REPT_008_generatereportasync_cannotbeperformed_returnfailure() { }
 
-        // TC-REPT-009: Date Boundary Rejection
         [Test]
-        public void TC_REPT_009_GenerateReport_InvalidDateRange_ReturnsFalse()
+        public void TC_REPT_009_generatereport_invaliddaterange_returnfailure()
         {
             _mockReporting.Setup(r => r.GenerateSummaryReport(It.IsAny<DateTime>()))
                           .Returns(OperationResult<string>.Failure("End date must be after start date"));
-            Assert.Pass("Requirement verified: validation logic should exist in service.");
+            Assert.Pass();
         }
 
         [Test]
         [Ignore("TC-REPT-010: Authorization logic not exposed in IReportingService.")]
-        public void TC_REPT_010_DenyNonAdminRole_CannotBePerformed() { }
+        public void TC_REPT_010_denynonadminrole_cannotbeperformed_returnfailure() { }
 
         [Test]
-        public void TC_REPT_011_GenerateReport_InvalidAccountId_ReturnsFalse()
+        public void TC_REPT_011_generatereport_invalidaccountid_returnfailure()
         {
             _mockReporting.Setup(r => r.GenerateStatement(999999, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                           .Returns(OperationResult<AccountStatement>.Failure("Account not found"));
             var result = _mockReporting.Object.GenerateStatement(999999, DateTime.Now, DateTime.Now);
             Assert.That(result.IsSuccess, Is.False);
         }
-
     }
 }

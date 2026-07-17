@@ -15,7 +15,6 @@ namespace BankCore.Tests.MSTest
         private Mock<IPasswordHasher> _mockHasher;
         private Mock<IAuditService> _mockAudit;
         private Mock<IValidationService> _mockValidator;
-
         private AuthService _authService;
 
         [TestInitialize]
@@ -26,14 +25,7 @@ namespace BankCore.Tests.MSTest
             _mockHasher = new Mock<IPasswordHasher>();
             _mockAudit = new Mock<IAuditService>();
             _mockValidator = new Mock<IValidationService>();
-
-            _authService = new AuthService(
-                _mockUserRepo.Object,
-                _mockSessionRepo.Object,
-                _mockHasher.Object,
-                _mockAudit.Object,
-                _mockValidator.Object
-            );
+            _authService = new AuthService(_mockUserRepo.Object, _mockSessionRepo.Object, _mockHasher.Object, _mockAudit.Object, _mockValidator.Object);
         }
 
         [TestCleanup]
@@ -42,93 +34,37 @@ namespace BankCore.Tests.MSTest
             _authService = null;
         }
 
-        // ==========================================
-        // POSITIVE TEST CASES
-        // ==========================================
-
-        // TC-AUTH-004: Allow access to admin functions for a user with admin roles (Positive)
         [TestMethod]
-        public void TC_AUTH_004_HasPermission_AdminUser_AdminOperation_ReturnsTrue()
+        public void TC_AUTH_004_haspermission_adminuser_adminoperation_returntrue()
         {
-            // Arrange
             string adminToken = "admin-session-token-123";
-            string adminOperation = "AdminConfig"; // Simulating a restricted method signature
-
-            var adminSession = new Session
-            {
-                Token = adminToken,
-                UserId = 1,
-                Username = "admin_user",
-                Role = UserRole.Admin,
-                IsActive = true,
-                ExpiresAt = DateTime.UtcNow.AddMinutes(15)
-            };
-
+            string adminOperation = "AdminConfig";
+            var adminSession = new Session { Token = adminToken, UserId = 1, Username = "admin_user", Role = UserRole.Admin, IsActive = true, ExpiresAt = DateTime.UtcNow.AddMinutes(15) };
             _mockSessionRepo.Setup(s => s.GetByToken(adminToken)).Returns(adminSession);
-
-            // Act
             var result = _authService.HasPermission(adminToken, adminOperation);
-
-            // Assert
-            Assert.IsTrue(result, "The system should authorize the operation and execute the method successfully for an Admin role.");
+            Assert.IsTrue(result);
         }
 
-        // TC-AUTH-005: Allow access to teller actions for user with teller roles (Positive)
         [TestMethod]
-        public void TC_AUTH_005_HasPermission_TellerUser_TellerOperation_ReturnsTrue()
+        public void TC_AUTH_005_haspermission_telleruser_telleroperation_returntrue()
         {
-            // Arrange
             string tellerToken = "teller-session-token-456";
-            string tellerOperation = "ProcessDeposit"; // Simulating a teller-specific method signature
-
-            var tellerSession = new Session
-            {
-                Token = tellerToken,
-                UserId = 2,
-                Username = "teller_user",
-                Role = UserRole.Teller,
-                IsActive = true,
-                ExpiresAt = DateTime.UtcNow.AddMinutes(15)
-            };
-
+            string tellerOperation = "ProcessDeposit";
+            var tellerSession = new Session { Token = tellerToken, UserId = 2, Username = "teller_user", Role = UserRole.Teller, IsActive = true, ExpiresAt = DateTime.UtcNow.AddMinutes(15) };
             _mockSessionRepo.Setup(s => s.GetByToken(tellerToken)).Returns(tellerSession);
-
-            // Act
             var result = _authService.HasPermission(tellerToken, tellerOperation);
-
-            // Assert
-            Assert.IsTrue(result, "The system should allow the teller action to be executed with a Teller role token.");
+            Assert.IsTrue(result);
         }
 
-        // ==========================================
-        // NEGATIVE TEST CASES
-        // ==========================================
-
-        // TC-AUTH-014: Deny teller role user access to the admin configs (Negative)
         [TestMethod]
-        public void TC_AUTH_014_HasPermission_TellerUser_AdminOperation_ReturnsFalse()
+        public void TC_AUTH_014_haspermission_telleruser_adminoperation_returnfailure()
         {
-            // Arrange
             string tellerToken = "teller-session-token-456";
-            string restrictedAdminOperation = "AdminConfig"; // A target endpoint the teller should be blocked from
-
-            var tellerSession = new Session
-            {
-                Token = tellerToken,
-                UserId = 2,
-                Username = "teller_user",
-                Role = UserRole.Teller,
-                IsActive = true,
-                ExpiresAt = DateTime.UtcNow.AddMinutes(15)
-            };
-
+            string restrictedAdminOperation = "AdminConfig";
+            var tellerSession = new Session { Token = tellerToken, UserId = 2, Username = "teller_user", Role = UserRole.Teller, IsActive = true, ExpiresAt = DateTime.UtcNow.AddMinutes(15) };
             _mockSessionRepo.Setup(s => s.GetByToken(tellerToken)).Returns(tellerSession);
-
-            // Act
             var result = _authService.HasPermission(tellerToken, restrictedAdminOperation);
-
-            // Assert
-            Assert.IsFalse(result, "The system should return a false result, indicating a lack of permissions to execute admin configs.");
+            Assert.IsFalse(result);
         }
     }
 }

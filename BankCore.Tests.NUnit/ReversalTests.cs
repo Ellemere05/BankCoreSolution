@@ -1,8 +1,8 @@
-﻿using BankCore.Core.Interfaces;
-using BankCore.Core.Services;
+﻿using NUnit.Framework;
 using Moq;
-using NUnit.Framework;
-using Domain = BankCore.Core.Models; // Aliased to resolve ambiguous reference
+using BankCore.Core.Services;
+using BankCore.Core.Interfaces;
+using Domain = BankCore.Core.Models;
 
 namespace BankCore.Tests.NUnit
 {
@@ -27,12 +27,10 @@ namespace BankCore.Tests.NUnit
             );
         }
 
-        // TC_TRAN_012: Revert transaction state via admin entry
         [Test]
-        [Retry(3)] // Demonstration of retry for potentially timing-sensitive operations
-        public void TC_TRAN_012_ReverseTransaction_ValidWindow_ReturnsSuccess()
+        [Retry(3)]
+        public void TC_TRAN_012_reversetransaction_validwindow_returntrue()
         {
-            // Arrange
             string txnRef = "TXN-1";
             var originalTxn = new Domain.Transaction
             {
@@ -41,17 +39,12 @@ namespace BankCore.Tests.NUnit
                 Amount = 100,
                 AccountId = 1,
                 Status = Domain.TransactionStatus.Completed,
-                Timestamp = System.DateTime.UtcNow.AddHours(-1) // Within 24hr window
+                Timestamp = System.DateTime.UtcNow.AddHours(-1)
             };
             var acc = new Domain.Account { Id = 1, Balance = 100 };
-
             _mockTxnRepo.Setup(r => r.GetByReference(txnRef)).Returns(originalTxn);
             _mockAccRepo.Setup(r => r.GetById(1)).Returns(acc);
-
-            // Act
             var result = _txnService.ReverseTransaction(txnRef, "Correction requested by admin", "Admin1");
-
-            // Assert
             Assert.Multiple(() => {
                 Assert.That(result.IsSuccess, Is.True);
                 Assert.That(originalTxn.Status, Is.EqualTo(Domain.TransactionStatus.Reversed));
@@ -59,109 +52,77 @@ namespace BankCore.Tests.NUnit
         }
 
         [Test]
-        public void ReverseTransaction_EmptyReference_ReturnsFailure()
+        public void reversetransaction_emptyreference_returnfailure()
         {
             var result = _txnService.ReverseTransaction("", "Mistake", "Admin");
             Assert.That(result.IsSuccess, Is.False);
         }
 
         [Test]
-        public void ReverseTransaction_TransactionNotFound_ReturnsFailure()
+        public void reversetransaction_transactionnotfound_returnfailure()
         {
             _mockTxnRepo.Setup(r => r.GetByReference("TXN-123")).Returns((Domain.Transaction?)null);
-
             var result = _txnService.ReverseTransaction("TXN-123", "Mistake", "Admin");
-
             Assert.That(result.IsSuccess, Is.False);
             Assert.That(result.Message, Is.EqualTo("Transaction not found."));
         }
 
         [Test]
-        public void ReverseTransaction_AlreadyReversed_ReturnsFailure()
+        public void reversetransaction_alreadyreversed_returnfailure()
         {
             var txn = new Domain.Transaction { Status = Domain.TransactionStatus.Reversed };
             _mockTxnRepo.Setup(r => r.GetByReference("TXN-123")).Returns(txn);
-
             var result = _txnService.ReverseTransaction("TXN-123", "Mistake", "Admin");
-
             Assert.That(result.IsSuccess, Is.False);
             Assert.That(result.Message, Is.EqualTo("Transaction has already been reversed."));
         }
 
         [Test]
-        public void ReverseTransaction_NotCompleted_ReturnsFailure()
+        public void reversetransaction_notcompleted_returnfailure()
         {
             var txn = new Domain.Transaction { Status = Domain.TransactionStatus.Pending };
             _mockTxnRepo.Setup(r => r.GetByReference("TXN-123")).Returns(txn);
-
             var result = _txnService.ReverseTransaction("TXN-123", "Mistake", "Admin");
-
             Assert.That(result.IsSuccess, Is.False);
             Assert.That(result.Message, Is.EqualTo("Only Completed transactions can be reversed."));
         }
 
         [Test]
-        public void ReverseTransaction_OutsideTimeWindow_ReturnsFailure()
+        public void reversetransaction_outsidetimewindow_returnfailure()
         {
-            // Limit is 24 hours. Set timestamp to 48 hours ago to trigger failure
             var txn = new Domain.Transaction { Status = Domain.TransactionStatus.Completed, Timestamp = System.DateTime.UtcNow.AddHours(-48) };
             _mockTxnRepo.Setup(r => r.GetByReference("TXN-123")).Returns(txn);
-
             var result = _txnService.ReverseTransaction("TXN-123", "Mistake", "Admin");
-
             Assert.That(result.IsSuccess, Is.False);
             Assert.That(result.Message, Does.Contain("expired"));
         }
 
         [Test]
-        public void ReverseTransaction_InsufficientFundsToReverseDeposit_ReturnsFailure()
+        public void reversetransaction_insufficientfundstoreversedeposit_returnfailure()
         {
-            var txn = new Domain.Transaction
-            {
-                Status = Domain.TransactionStatus.Completed,
-                Timestamp = System.DateTime.UtcNow,
-                Type = Domain.TransactionType.Deposit,
-                Amount = 500m,
-                AccountId = 1
-            };
-
+            var txn = new Domain.Transaction { Status = Domain.TransactionStatus.Completed, Timestamp = System.DateTime.UtcNow, Type = Domain.TransactionType.Deposit, Amount = 500m, AccountId = 1 };
             var account = new Domain.Account { Id = 1, Balance = 100m };
-
             _mockTxnRepo.Setup(r => r.GetByReference("TXN-123")).Returns(txn);
-            _mockAccRepo.Setup(r => r.GetById(1)).Returns(account); // Note: Uses _mockAccRepo here
-
+            _mockAccRepo.Setup(r => r.GetById(1)).Returns(account);
             var result = _txnService.ReverseTransaction("TXN-123", "Mistake", "Admin");
-
             Assert.That(result.IsSuccess, Is.False);
             Assert.That(result.Message, Is.EqualTo("Insufficient funds to reverse this deposit."));
         }
 
         [Test]
-        public void ReverseTransaction_Withdrawal_IncreasesBalance_ReturnsSuccess()
+        public void reversetransaction_withdrawal_increasesbalance_returntrue()
         {
-            var txn = new Domain.Transaction
-            {
-                Status = Domain.TransactionStatus.Completed,
-                Timestamp = System.DateTime.UtcNow,
-                Type = Domain.TransactionType.Withdrawal,
-                Amount = 500m,
-                AccountId = 1
-            };
-
+            var txn = new Domain.Transaction { Status = Domain.TransactionStatus.Completed, Timestamp = System.DateTime.UtcNow, Type = Domain.TransactionType.Withdrawal, Amount = 500m, AccountId = 1 };
             var account = new Domain.Account { Id = 1, Balance = 100m };
-
             _mockTxnRepo.Setup(r => r.GetByReference("TXN-123")).Returns(txn);
             _mockAccRepo.Setup(r => r.GetById(1)).Returns(account);
-
             var result = _txnService.ReverseTransaction("TXN-123", "Mistake", "Admin");
-
             Assert.Multiple(() =>
             {
                 Assert.That(result.IsSuccess, Is.True);
-                Assert.That(account.Balance, Is.EqualTo(600m)); // 100 + 500 restored
+                Assert.That(account.Balance, Is.EqualTo(600m));
                 _mockTxnRepo.Verify(r => r.Update(It.IsAny<Domain.Transaction>()), Times.Once);
             });
         }
-
     }
 }

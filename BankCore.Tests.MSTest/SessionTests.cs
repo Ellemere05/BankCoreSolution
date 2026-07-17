@@ -15,7 +15,6 @@ namespace BankCore.Tests.MSTest
         private Mock<IPasswordHasher> _mockHasher;
         private Mock<IAuditService> _mockAudit;
         private Mock<IValidationService> _mockValidator;
-
         private AuthService _authService;
 
         [TestInitialize]
@@ -26,20 +25,9 @@ namespace BankCore.Tests.MSTest
             _mockHasher = new Mock<IPasswordHasher>();
             _mockAudit = new Mock<IAuditService>();
             _mockValidator = new Mock<IValidationService>();
-
-            // Let audit log successfully 
             _mockAudit.Setup(a => a.Log(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string>()));
-
-            // Allow repository update to succeed
             _mockSessionRepo.Setup(s => s.Update(It.IsAny<Session>()));
-
-            _authService = new AuthService(
-                _mockUserRepo.Object,
-                _mockSessionRepo.Object,
-                _mockHasher.Object,
-                _mockAudit.Object,
-                _mockValidator.Object
-            );
+            _authService = new AuthService(_mockUserRepo.Object, _mockSessionRepo.Object, _mockHasher.Object, _mockAudit.Object, _mockValidator.Object);
         }
 
         [TestCleanup]
@@ -48,163 +36,88 @@ namespace BankCore.Tests.MSTest
             _authService = null;
         }
 
-        // ==========================================
-        // POSITIVE TEST CASES
-        // ==========================================
-
-        // TC-AUTH-002: Invalidate and Clear Session Token on logout (Positive)
         [TestMethod]
-        public void TC_AUTH_002_Logout_ValidToken_InvalidatesSession()
+        public void TC_AUTH_002_logout_validtoken_returntrue()
         {
-            // Arrange
             string validToken = "abc-123-valid-token";
-
-            var activeSession = new Session
-            {
-                Token = validToken,
-                UserId = 1,
-                Username = "amy_baker",
-                IsActive = true,
-                ExpiresAt = DateTime.UtcNow.AddMinutes(10)
-            };
-
+            var activeSession = new Session { Token = validToken, UserId = 1, Username = "amy_baker", IsActive = true, ExpiresAt = DateTime.UtcNow.AddMinutes(10) };
             _mockSessionRepo.Setup(s => s.GetByToken(validToken)).Returns(activeSession);
-
-            // Act
             var result = _authService.Logout(validToken);
-
-            // Assert
-            Assert.IsTrue(result.IsSuccess, "Logout should succeed for a valid, active token.");
-            Assert.IsFalse(activeSession.IsActive, "The session should be marked as inactive.");
-            _mockSessionRepo.Verify(s => s.Update(It.Is<Session>(session => session.Token == validToken && !session.IsActive)), Times.Once, "The repository must be called to update the session state.");
+            Assert.IsTrue(result.IsSuccess);
+            Assert.IsFalse(activeSession.IsActive);
+            _mockSessionRepo.Verify(s => s.Update(It.Is<Session>(session => session.Token == validToken && !session.IsActive)), Times.Once);
         }
 
-        // ==========================================
-        // NEGATIVE TEST CASES
-        // ==========================================
-
-        // TC-AUTH-012: Block Access to protected account with missing authentication token (Negative)
         [TestMethod]
-        public void TC_AUTH_012_ValidateSession_MissingToken_ReturnsFailure()
+        public void TC_AUTH_012_validatesession_missingtoken_returnfailure()
         {
-            // Arrange
             string emptyToken = "";
-
-            // Act
             var result = _authService.ValidateSession(emptyToken);
-
-            // Assert
-            Assert.IsFalse(result.IsSuccess, "Session validation should fail if the token is empty.");
-            Assert.IsFalse(string.IsNullOrEmpty(result.Message), "An error message must be returned.");
-            _mockSessionRepo.Verify(s => s.GetByToken(It.IsAny<string>()), Times.Never, "It should fail before querying the repository.");
+            Assert.IsFalse(result.IsSuccess);
+            Assert.IsFalse(string.IsNullOrEmpty(result.Message));
+            _mockSessionRepo.Verify(s => s.GetByToken(It.IsAny<string>()), Times.Never);
         }
 
-        // TC-AUTH-013: Reject method execution when using an expired session token (Negative)
         [TestMethod]
-        public void TC_AUTH_013_ValidateSession_ExpiredToken_ReturnsFailure()
+        public void TC_AUTH_013_validatesession_expiredtoken_returnfailure()
         {
-            // Arrange
             string expiredToken = "expired-token-123";
-
-            var expiredSession = new Session
-            {
-                Token = expiredToken,
-                UserId = 1,
-                IsActive = true,
-                ExpiresAt = DateTime.UtcNow.AddMinutes(-5) // 5 minutes in the past
-            };
-
+            var expiredSession = new Session { Token = expiredToken, UserId = 1, IsActive = true, ExpiresAt = DateTime.UtcNow.AddMinutes(-5) };
             _mockSessionRepo.Setup(s => s.GetByToken(expiredToken)).Returns(expiredSession);
-
-            // Act
             var result = _authService.ValidateSession(expiredToken);
-
-            // Assert
-            Assert.IsFalse(result.IsSuccess, "Session validation should fail for an expired token.");
-            Assert.IsFalse(string.IsNullOrEmpty(result.Message), "A message indicating the session is expired must be returned.");
+            Assert.IsFalse(result.IsSuccess);
+            Assert.IsFalse(string.IsNullOrEmpty(result.Message));
         }
 
-        // ==========================================
-        // BOUNDARY VALUE TEST CASES
-        // ==========================================
-
-        // TC-AUTH-023: Sesstion expires after 15 mins of inactivity (Boundary / Negative)
         [TestMethod]
-        public void TC_AUTH_023_ValidateSession_Exactly15MinutesPast_ReturnsFailure()
+        public void TC_AUTH_023_validatesession_exactly15minutespast_boundarytest()
         {
-            // Arrange
             string token = "boundary-token-123";
-
-            var expiredSession = new Session
-            {
-                Token = token,
-                UserId = 1,
-                IsActive = true,
-                // Exactly expired
-                ExpiresAt = DateTime.UtcNow.AddTicks(-1)
-            };
-
+            var expiredSession = new Session { Token = token, UserId = 1, IsActive = true, ExpiresAt = DateTime.UtcNow.AddTicks(-1) };
             _mockSessionRepo.Setup(s => s.GetByToken(token)).Returns(expiredSession);
-
-            // Act
             var result = _authService.ValidateSession(token);
-
-            // Assert
-            Assert.IsFalse(result.IsSuccess, "Session validation should fail the moment the 15-minute expiration boundary is crossed.");
+            Assert.IsFalse(result.IsSuccess);
         }
 
-        // TC-AUTH-024: Session preserved at 14 mins 59 secs of inactivity (Boundary / Positive)
         [TestMethod]
-        public void TC_AUTH_024_ValidateSession_JustUnder15Minutes_ReturnsSuccess()
+        public void TC_AUTH_024_validatesession_justunder15minutes_returntrue()
         {
-            // Arrange
             string token = "boundary-token-456";
-
-            var activeSession = new Session
-            {
-                Token = token,
-                UserId = 1,
-                IsActive = true,
-                // 1 second before expiration
-                ExpiresAt = DateTime.UtcNow.AddSeconds(1)
-            };
-
+            var activeSession = new Session { Token = token, UserId = 1, IsActive = true, ExpiresAt = DateTime.UtcNow.AddSeconds(1) };
             _mockSessionRepo.Setup(s => s.GetByToken(token)).Returns(activeSession);
-
-            // Act
             var result = _authService.ValidateSession(token);
-
-            // Assert
-            Assert.IsTrue(result.IsSuccess, "Session validation should succeed if queried right before the expiration time.");
+            Assert.IsTrue(result.IsSuccess);
         }
 
         [TestMethod]
         [TestCategory("Functional")]
-        public void Logout_SessionNotFound_ReturnsFailure()
+        public void logout_sessionnotfound_returnfailure()
         {
-            // Arrange
             _mockSessionRepo.Setup(r => r.GetByToken("INVALID")).Returns((Session?)null);
-
-            // Act
             var result = _authService.Logout("INVALID");
-
-            // Assert
             Assert.IsFalse(result.IsSuccess);
             Assert.AreEqual("Session not found.", result.Message);
         }
 
         [TestMethod]
         [TestCategory("Functional")]
-        public void HasPermission_SessionNotFound_ReturnsFalse()
+        public void haspermission_sessionnotfound_returnfailure()
         {
-            // Arrange
             _mockSessionRepo.Setup(r => r.GetByToken("INVALID")).Returns((Session?)null);
-
-            // Act
             var result = _authService.HasPermission("INVALID", "ANY_OPERATION");
-
-            // Assert
             Assert.IsFalse(result);
+        }
+
+        [TestMethod]
+        [TestCategory("Security")]
+        public void TC_AUTH_026_validatesession_whenloggedout_returnfailure()
+        {
+            string token = "BCT-active-token";
+            var inactiveSession = new Session { Token = token, IsActive = false, ExpiresAt = DateTime.UtcNow.AddMinutes(10) };
+            _mockSessionRepo.Setup(r => r.GetByToken(token)).Returns(inactiveSession);
+            var result = _authService.ValidateSession(token);
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Session is no longer active.", result.Message);
         }
     }
 }
